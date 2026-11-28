@@ -23,18 +23,14 @@ public class TaskService {
     }
 
 
-    public Task createTask(String userId,Task task) {
-
-        String taskName = task.getTaskName();
-        String description = task.getDescription();
-        LocalTime scheduledTime = task.getScheduledTime();
-        Recurrence recurrence = task.getRecurrence();
-
-        Task task1 = new Task(userId, taskName, description, scheduledTime, recurrence);
-
-        taskRepo.save(userId, task1);
-        return task;
-    }
+   public Task createTask(String userId, Task task) {
+    Task t = new Task(userId, task.getTaskName(), task.getDescription(),
+            task.getScheduledTime(), task.getRecurrence());
+    t.setRobotAction(task.getRobotAction() != null ? task.getRobotAction() : RobotAction.RANDOM);
+    t.setStatus(TaskStatus.UPCOMING);
+    taskRepo.save(userId, t);
+    return t;
+}
 
     /**
      * Starts a task for the user and updates robot's state immediately.
