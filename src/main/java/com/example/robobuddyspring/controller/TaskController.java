@@ -74,11 +74,11 @@ public class TaskController {
         return "Task skipped";
     }
 
-    //  Get robot state
-    @GetMapping("/robot/{userId}")
-    public Robot getRobot(@PathVariable String userId) {
-        return robotRepo.findByUserId(userId);
-    }
+    // //  Get robot state
+    // @GetMapping("/robot/{userId}")
+    // public Robot getRobot(@PathVariable String userId) {
+    //     return robotRepo.findByUserId(userId);
+    // }
 
 
 }
