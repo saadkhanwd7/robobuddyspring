@@ -62,34 +62,19 @@ public class TaskService {
     /**
      * Completes a task and rewards the robot.
      */
-    public void completeTask(String userId, Task task, Robot robot) {
+public void completeTask(String userId, Task task, Robot robot) {
+    if (task.getStatus() == TaskStatus.COMPLETED) return;
+    if (!robotService.completeTask(userId, task, robot)) return;
+    task.setStatus(TaskStatus.COMPLETED);
+    taskRepo.update(userId, task);
+}
 
-        if (task == null || robot == null || userId == null) return;
-
-
-        robotService.completeTask(userId,task,robot);
-
-        if (task.getStatus() != TaskStatus.COMPLETED) {
-            // Mark task as completed
-            task.setStatus(TaskStatus.COMPLETED);
-
-            taskRepo.update(userId, task);
-        }
-    }
-
-    public void skipTask(String userId, Task task , Robot robot){
-
-        if (task == null || robot == null || userId == null) return;
-
-        if (task.getStatus() != TaskStatus.SKIPPED)
-            task.setStatus(TaskStatus.SKIPPED);
-
-
-        robotService.skipTask(task, robot);
-        taskRepo.update(userId, task);
-
-
-    }
+    public void skipTask(String userId, Task task, Robot robot) {
+    if (task.getStatus() == TaskStatus.SKIPPED || task.getStatus() == TaskStatus.COMPLETED) return;
+    task.setStatus(TaskStatus.SKIPPED);
+    robotService.skipTask(task, robot);
+    taskRepo.update(userId, task);
+}
 
     public List<Task> getTasksForUser(String userId) {
         return taskRepo.findByUserId(userId);

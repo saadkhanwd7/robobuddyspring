@@ -71,18 +71,19 @@ public class RobotService {
     public void skipTask( Task task , Robot robot){
 
         robot.setFeeling("bored");
-        robot.setEnergy(robot.getEnergy() - 3);
+        robot.setEnergy(Math.max(robot.getEnergy() - 3, 0));
         robot.setWarmth(Math.max(robot.getWarmth() - 0.5  , 1  ));
         robot.setTasksSkippedToday(robot.getTasksSkippedToday() + 1);
         robot.setCurrentRobotAction(RobotAction.BONFIRE);
 
+        robot.setCurrentTask(null);
         robotRepo.update(task.getUserId(), robot);
     }
 
 
-    public void completeTask(String userId, Task task , Robot robot){
+    public boolean completeTask(String userId, Task task , Robot robot){
 
-        if (!userId.equals(task.getUserId())) return;
+        if (!userId.equals(task.getUserId())) return false  ;
 
         robot.setTasksCompletedToday(robot.getTasksCompletedToday() + 1);
         robot.setWarmth(Math.min(robot.getWarmth() + 1, 100));
@@ -92,18 +93,19 @@ public class RobotService {
 
 
         robotRepo.update(task.getUserId(), robot);
+        return true;
     }
     public void getBonfireWarmth(String userId , Robot robot){
 
-        User user = userRepository.findById(userId);
-        if(robot.getTasksSkippedToday() == user.getDailyTasks().size())
-            robot.setWarmth(Math.max(robot.getWarmth() -10,1));
+       User user = userRepository.findById(userId);
+       int total = (user == null || user.getDailyTasks() == null) ? 0 : user.getDailyTasks().size();
+       if (total > 0 && robot.getTasksSkippedToday() == total)
+       robot.setWarmth(Math.max(robot.getWarmth() - 10, 1));
 
+       robot.setWarmth(Math.min(robot.getWarmth() + robot.getTasksCompletedToday() / 2.0, 100));
+       robot.resetDailyStats();
+       robotRepo.update(userId, robot);
 
-        robot.setWarmth(Math.min(robot.getWarmth() + (double) robot.getTasksCompletedToday() / 2,100 ));
-
-
-        robotRepo.update(userId, robot);
     }
     // Simple helper for completing tasks
     public void addEnergy(Robot robot, int delta) {

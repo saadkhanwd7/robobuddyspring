@@ -6,7 +6,10 @@ import com.example.robobuddyspring.service.RobotService;
 import com.example.robobuddyspring.service.TaskService;
 import com.example.robobuddyspring.repository.RobotRepository;
 import com.example.robobuddyspring.repository.TaskRepository;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -54,25 +57,25 @@ public class TaskController {
     }
 
     // Complete task
-    @PostMapping("/tasks/{userId}/complete")
-    public String completeTask(
-            @PathVariable String userId,
-            @RequestBody Task task
-    ) {
-        Robot robot = robotRepo.findByUserId(userId);
-        taskService.completeTask(userId, task, robot);
-        return "Task completed";
-    }
+   @PostMapping("/tasks/{userId}/{taskId}/complete")
+public String completeTask(@PathVariable String userId, @PathVariable int taskId) {
+    Task task = taskRepo.findByTaskId(userId, taskId).orElse(null);
+    Robot robot = robotRepo.findByUserId(userId);
+    if (task == null || robot == null)
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Task or robot not found");
+    taskService.completeTask(userId, task, robot);
+    return "Task completed";
+}
     // skip task
-    @PostMapping("/tasks/{userId}/skip")
-    public String skipTask(
-            @PathVariable String userId,
-            @RequestBody Task task
-    ) {
-        Robot robot = robotRepo.findByUserId(userId);
-        taskService.skipTask(userId, task, robot);
-        return "Task skipped";
-    }
+ @PostMapping("/tasks/{userId}/{taskId}/skip")
+public String skipTask(@PathVariable String userId, @PathVariable int taskId) {
+    Task task = taskRepo.findByTaskId(userId, taskId).orElse(null);
+    Robot robot = robotRepo.findByUserId(userId);
+    if (task == null || robot == null)
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Task or robot not found");
+    taskService.skipTask(userId, task, robot);
+    return "Task skipped";
+}
 
     // //  Get robot state
     // @GetMapping("/robot/{userId}")
