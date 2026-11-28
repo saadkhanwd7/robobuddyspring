@@ -33,7 +33,7 @@ public class TaskController {
 
 
     //create task
-    @PostMapping("/tasks/create")
+    @PostMapping("/tasks/{userId}/create") 
     public Task createTask(@PathVariable String userId,@RequestBody Task task){
 
         return taskService.createTask(userId,task);
