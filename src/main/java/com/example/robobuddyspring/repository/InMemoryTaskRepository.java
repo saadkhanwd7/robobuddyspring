@@ -5,20 +5,21 @@ import com.example.robobuddyspring.model.Task;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Repository
 public class InMemoryTaskRepository implements TaskRepository {
 
     // Fake DB: userId -> list of tasks
     private final Map<String, List<Task>> tasksByUserId = new HashMap<>();
+    private final AtomicInteger nextId = new AtomicInteger(1);
 
     // Save a task for a user
-    @Override
-    public void save(String userId, Task task) {
-        tasksByUserId
-                .computeIfAbsent(userId, k -> new ArrayList<>())
-                .add(task);
-    }
+  @Override
+public void save(String userId, Task task) {
+    task.setTaskId(nextId.getAndIncrement());
+    tasksByUserId.computeIfAbsent(userId, k -> new ArrayList<>()).add(task);
+}
 
     // Get all tasks for a user
     @Override
